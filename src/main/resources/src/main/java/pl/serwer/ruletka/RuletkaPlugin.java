@@ -32,7 +32,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecutor {
 
-    // Europejski uklad ruletki (37 pol)
     private static final int[] WHEEL_ORDER = {
             0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
             5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
@@ -326,7 +325,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
             inv.setItem(i, glass);
         }
 
-        // Wybor stawki (rzad 0)
         inv.setItem(0, makeItem(Material.GOLD_INGOT, ChatColor.GOLD + "Stawka: $1.00",
                 List.of(ChatColor.GRAY + "Kliknij, aby ustawic stawke na $1.00"), 0));
         inv.setItem(1, makeItem(Material.GOLD_BLOCK, ChatColor.GOLD + "Stawka: $5.00",
@@ -336,7 +334,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
         inv.setItem(3, makeItem(Material.DIAMOND, ChatColor.AQUA + "Stawka: $100.00",
                 List.of(ChatColor.GRAY + "Kliknij, aby ustawic stawke na $100.00"), 0));
 
-        // Info o saldzie i aktualnej stawce
         inv.setItem(4, makeItem(Material.PLAYER_HEAD,
                 ChatColor.YELLOW + "Twoje saldo: " + ChatColor.GREEN + formatMoney(bal),
                 List.of(
@@ -345,7 +342,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
                         ChatColor.GRAY + "Ostatni wynik: " + (table.lastPocket == null ? ChatColor.GRAY + "brak" : getPocketColorName(table.lastPocket))
                 ), 0));
 
-        // Opcje zewnetrzne (rzad 1)
         inv.setItem(9, makeItem(Material.RED_WOOL, ChatColor.RED + "" + ChatColor.BOLD + "CZERWONE (2x)",
                 List.of(ChatColor.GRAY + "Wygrana przy liczbach czerwonych", ChatColor.YELLOW + "Stawka: " + formatMoney(stake)), 0));
         inv.setItem(10, makeItem(Material.BLACK_WOOL, ChatColor.DARK_GRAY + "" + ChatColor.BOLD + "CZARNE (2x)",
@@ -361,7 +357,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
         inv.setItem(15, makeItem(Material.PURPLE_CONCRETE, ChatColor.LIGHT_PURPLE + "" + ChatColor.BOLD + "WYSOKIE 19-36 (2x)",
                 List.of(ChatColor.GRAY + "Liczby od 19 do 36", ChatColor.YELLOW + "Stawka: " + formatMoney(stake)), 0));
 
-        // Tuziny (rzad 2)
         inv.setItem(18, makeItem(Material.WHITE_BANNER, ChatColor.WHITE + "" + ChatColor.BOLD + "1. TUZIN 1-12 (3x)",
                 List.of(ChatColor.GRAY + "Liczby 1-12", ChatColor.YELLOW + "Stawka: " + formatMoney(stake)), 0));
         inv.setItem(19, makeItem(Material.WHITE_BANNER, ChatColor.WHITE + "" + ChatColor.BOLD + "2. TUZIN 13-24 (3x)",
@@ -369,7 +364,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
         inv.setItem(20, makeItem(Material.WHITE_BANNER, ChatColor.WHITE + "" + ChatColor.BOLD + "3. TUZIN 25-36 (3x)",
                 List.of(ChatColor.GRAY + "Liczby 25-36", ChatColor.YELLOW + "Stawka: " + formatMoney(stake)), 0));
 
-        // Wybrane pojedyncze liczby (36x) w slotach 27..53 (27 slotow: 0 oraz 1..26)
         List<Integer> quickNums = new ArrayList<>();
         quickNums.add(0);
         for (int n = 1; n <= 26; n++) quickNums.add(n);
@@ -701,7 +695,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
             World w = center.getWorld();
             if (w == null) return;
 
-            // Krupier (Villager bez ruchu i AI, klikalny prawym przyciskiem)
             Location dealerLoc = center.clone().add(0, 0, -1.6);
             dealerLoc.setYaw(center.getYaw());
             dealer = w.spawn(dealerLoc, Villager.class, v -> {
@@ -719,7 +712,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
                 }
             });
 
-            // Podstawa kola ruletki
             Location wheelLoc = center.clone().add(0, 0.1, 0);
             wheelStand = w.spawn(wheelLoc, ArmorStand.class, as -> {
                 as.setVisible(false);
@@ -730,7 +722,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
                 as.setHelmet(new ItemStack(Material.OAK_TRAPDOOR));
             });
 
-            // Animowana kulka (ItemDisplay)
             Location ballLoc = center.clone().add(0, 1.15, 0);
             int ballCmd = getConfig().getInt("stol.custom-model-data-kulki", 0);
             ballDisplay = w.spawn(ballLoc, ItemDisplay.class, id -> {
@@ -743,7 +734,6 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
                 ));
             });
 
-            // Tablica statusu nad kolem
             Location textLoc = center.clone().add(0, 2.2, 0);
             statusDisplay = w.spawn(textLoc, TextDisplay.class, td -> {
                 td.setBillboard(Display.Billboard.CENTER);
@@ -829,7 +819,7 @@ public class RuletkaPlugin extends JavaPlugin implements Listener, CommandExecut
 
             double radius = 1.25;
             double totalAngle = (Math.PI * 12.0) + (targetIndex * ((Math.PI * 2.0) / WHEEL_ORDER.length));
-            int durationTicks = 110; // ~5.5 sekundy animacji
+            int durationTicks = 110;
 
             if (dealer != null && dealer.isValid()) {
                 dealer.swingMainHand();
